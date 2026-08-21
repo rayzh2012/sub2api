@@ -42,6 +42,17 @@ fi
 TMP_BODY="$(mktemp)"
 trap 'rm -f "$TMP_BODY"' EXIT
 
+REQUEST_BODY="$(cat <<JSON
+{
+  "model": "${SUB2API_MODEL}",
+  "max_tokens": 64,
+  "messages": [
+    {"role": "user", "content": "Reply with exactly SUB2API_OK and nothing else."}
+  ]
+}
+JSON
+)"
+
 printf '2/2 /v1/messages: '
 HTTP_CODE="$(curl -sS \
   -o "$TMP_BODY" \
@@ -50,16 +61,7 @@ HTTP_CODE="$(curl -sS \
   -H "Authorization: Bearer ${SUB2API_API_KEY}" \
   -H 'Content-Type: application/json' \
   -H 'anthropic-version: 2023-06-01' \
-  --data-binary "$(cat <<JSON
-{
-  \"model\": \"${SUB2API_MODEL}\",
-  \"max_tokens\": 64,
-  \"messages\": [
-    {\"role\": \"user\", \"content\": \"Reply with exactly SUB2API_OK and nothing else.\"}
-  ]
-}
-JSON
-)")"
+  --data-binary "$REQUEST_BODY")"
 
 if [[ "$HTTP_CODE" != 2* ]]; then
   echo "FAILED (HTTP $HTTP_CODE)" >&2
