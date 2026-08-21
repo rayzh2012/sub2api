@@ -1,0 +1,19 @@
+# Fork-safe Docker Compose override.
+#
+# Usage from deploy/:
+#   docker compose \
+#     -f docker-compose.local.yml \
+#     -f docker-compose.fork.yml \
+#     up -d --build
+#
+# This keeps the upstream docker-compose.local.yml intact while replacing the
+# published upstream image with a local build of this fork.
+
+services:
+  sub2api:
+    image: rayzh2012/sub2api:local
+    build:
+      context: ..
+      dockerfile: Dockerfile
+      args:
+        COMMIT: ${SUB2API_BUILD_COMMIT:-fork-local}
